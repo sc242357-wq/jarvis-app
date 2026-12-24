@@ -10,13 +10,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip project
-        run: unzip -q -o jarvis.zip -d project
-
-      - name: Check that the new zip was uploaded
-        run: grep -rq installBundledPack project/app/src/main/java || { echo "::error::Purani jarvis.zip upload hui hai"; exit 1; }
-
-      - name: Add offline language model
+      -       - name: Find and unzip the new project
+        run: |
+          for z in ./*.zip; do
+            if unzip -p "$z" '*OfflineSpeechPackManager.kt' 2>/dev/null | grep -q installBundledPack; then
+              echo "Using $z"
+              unzip -q -o "$z" -d project
+              exit 0
+            fi
+          done
+          echo "::error::Nayi jarvis-final.zip repo mein nahi hai"
+          exit 1
         run: |
           mkdir -p project/app/src/main/assets
           curl -fL --retry 3 -o project/app/src/main/assets/bundled-en-in.zip \
