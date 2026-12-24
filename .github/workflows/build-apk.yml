@@ -13,6 +13,16 @@ jobs:
       - name: Unzip project
         run: unzip -q -o jarvis.zip -d project
 
+      - name: Check that the new zip was uploaded
+        run: grep -rq installBundledPack project/app/src/main/java || { echo "::error::Purani jarvis.zip upload hui hai"; exit 1; }
+
+      - name: Add offline language model
+        run: |
+          mkdir -p project/app/src/main/assets
+          curl -fL --retry 3 -o project/app/src/main/assets/bundled-en-in.zip \
+            https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip
+          unzip -l project/app/src/main/assets/bundled-en-in.zip
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
